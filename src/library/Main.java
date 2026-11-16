@@ -2,6 +2,9 @@ package library;
 import library.catalog.BookCatalog;
 import library.catalog.BookCsvLoader;
 import library.catalog.SearchCriteria;
+import library.loan.Library;
+import library.loan.LoanMenu;
+import library.loan.ReaderCsvLoader;
 import library.model.Book;
 
 import java.io.FileDescriptor;
@@ -14,7 +17,12 @@ import java.util.List;
 import java.util.Scanner;
 public  final class Main {
     private static final String DEFAULT_DATA_FILE = "data/books.csv";
+<<<<<<< HEAD
     private static final int MAX_PRINTED = 30;
+=======
+    private static final String DEFAULT_READERS_FILE = "data/readers.csv";
+    private static final int MAX_PRINTED = 20;
+>>>>>>> refs/remotes/origin/main
 
     private Main() {
     }
@@ -37,6 +45,17 @@ public  final class Main {
         }
         System.out.println("Каталог загружен, книг: " + catalog.size());
 
+        Path readersFile = Path.of(args.length > 1 ? args[1] : DEFAULT_READERS_FILE);
+        Library library = new Library(catalog);
+        try {
+            library.addAllReaders(ReaderCsvLoader.load(readersFile));
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println("Не удалось загрузить читателей из " + readersFile + ": " + e.getMessage());
+            System.exit(1);
+            return;
+        }
+        System.out.println("Читателей: " + library.getReaders().size());
+
         try (Scanner in = new Scanner(System.in, StandardCharsets.UTF_8)) {
             while (true) {
                 printMenu();
@@ -54,6 +73,7 @@ public  final class Main {
                                 ask(in, "Жанр (полностью): ")));
                         case "4" -> combinedSearch(in, catalog);
                         case "5" -> System.out.println("Жанры: " + String.join(", ", catalog.getGenres()));
+                        case "6" -> new LoanMenu(library, in).run();
                         case "0" -> {
                             return;
                         }
@@ -73,6 +93,7 @@ public  final class Main {
         System.out.println("3 - поиск по жанру");
         System.out.println("4 - комбинированный поиск (название, автор, жанр, годы)");
         System.out.println("5 - список жанров");
+        System.out.println("6 - выдачи и штрафы");
         System.out.println("0 - выход");
         System.out.print("> ");
     }
