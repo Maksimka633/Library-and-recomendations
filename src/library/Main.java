@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Scanner;
 public  final class Main {
     private static final String DEFAULT_DATA_FILE = "data/books.csv";
-    private static final int MAX_PRINTED = 20;
+    private static final int MAX_PRINTED = 30;
 
     private Main() {
     }
