@@ -6,6 +6,9 @@ import library.loan.Library;
 import library.loan.LoanMenu;
 import library.loan.ReaderCsvLoader;
 import library.model.Book;
+import library.recommend.HitRateEvaluator;
+import library.recommend.Recommender;
+import library.recommend.SyntheticLoans;
 
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
@@ -14,15 +17,20 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 public  final class Main {
     private static final String DEFAULT_DATA_FILE = "data/books.csv";
-<<<<<<< HEAD
+
     private static final int MAX_PRINTED = 30;
-=======
+
     private static final String DEFAULT_READERS_FILE = "data/readers.csv";
-    private static final int MAX_PRINTED = 20;
->>>>>>> refs/remotes/origin/main
+
+    private static final long HISTORY_SEED = 42;
+    private static final int RECOMMENDATIONS = 5;
+    private static final int EVALUATION_SPLITS = 20;
+
+
 
     private Main() {
     }
@@ -56,6 +64,10 @@ public  final class Main {
         }
         System.out.println("Читателей: " + library.getReaders().size());
 
+        // Истории выдач в файлах нет, поэтому создаём синтетическую (для рекомендаций).
+        SyntheticLoans.fill(library, HISTORY_SEED);
+        System.out.println("История выдач (синтетическая): " + library.getAllLoans().size());
+
         try (Scanner in = new Scanner(System.in, StandardCharsets.UTF_8)) {
             while (true) {
                 printMenu();
@@ -74,6 +86,8 @@ public  final class Main {
                         case "4" -> combinedSearch(in, catalog);
                         case "5" -> System.out.println("Жанры: " + String.join(", ", catalog.getGenres()));
                         case "6" -> new LoanMenu(library, in).run();
+                        case "7" -> showRecommendations(in, library);
+                        case "8" -> showHitRate(library);
                         case "0" -> {
                             return;
                         }
@@ -94,6 +108,8 @@ public  final class Main {
         System.out.println("4 - комбинированный поиск (название, автор, жанр, годы)");
         System.out.println("5 - список жанров");
         System.out.println("6 - выдачи и штрафы");
+        System.out.println("7 - рекомендации читателю");
+        System.out.println("8 - качество рекомендаций (Hit rate@5)");
         System.out.println("0 - выход");
         System.out.print("> ");
     }
@@ -113,9 +129,40 @@ public  final class Main {
         }
     }
 
+    private static void showRecommendations(Scanner in, Library library) {
+        int readerId = askInt(in, "id читателя: ");
+        Recommender recommender = new Recommender(library.getReaders(),
+                library.getCatalog().getAll(), library.getAllLoans());
+        printList("Уже брал(а):", recommender.readBy(readerId));
+        printList("Рекомендации (по сходству читателей):",
+                recommender.recommend(readerId, RECOMMENDATIONS));
+        printList("Для сравнения, самые популярные:",
+                recommender.popular(readerId, RECOMMENDATIONS));
+    }
+
+    private static void showHitRate(Library library) {
+        HitRateEvaluator.Result result = HitRateEvaluator.evaluate(library, EVALUATION_SPLITS, HISTORY_SEED);
+        System.out.println("Hit rate@" + HitRateEvaluator.K + ": у каждого читателя скрыто "
+                + (int) (HitRateEvaluator.HIDE_SHARE * 100) + "% книг, разбиений: " + EVALUATION_SPLITS
+                + ", проверок: " + result.readersTested());
+        System.out.println(String.format(Locale.ROOT, "  по сходству читателей:      %.3f (%d попаданий)",
+                result.recommenderRate(), result.recommenderHits()));
+        System.out.println(String.format(Locale.ROOT, "  «самые популярные» (база):  %.3f (%d попаданий)",
+                result.popularRate(), result.popularHits()));
+    }
+
     private static String ask(Scanner in, String prompt) {
         System.out.print(prompt);
         return in.hasNextLine() ? in.nextLine() : "";
+    }
+
+    private static int askInt(Scanner in, String prompt) {
+        String text = ask(in, prompt).trim();
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Нужно целое число: " + text);
+        }
     }
 
     private static Integer askYear(Scanner in, String prompt) {
@@ -127,6 +174,16 @@ public  final class Main {
             return Integer.valueOf(text);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Год должен быть целым числом: " + text);
+        }
+    }
+
+    private static void printList(String title, List<Book> books) {
+        System.out.println(title);
+        if (books.isEmpty()) {
+            System.out.println("  (пусто)");
+        }
+        for (Book book : books) {
+            System.out.println("  " + book);
         }
     }
 
