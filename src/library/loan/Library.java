@@ -123,8 +123,8 @@ public class Library {
         }
         long debt = getDebt(reader.getId(), date);
         if (debt > 0) {
-            throw new LoanDeniedException(reader.getName()
-                    + ": выдача запрещена — неоплаченный штраф " + debt + " руб.");
+            throw new UnpaidFineException(reader.getName()
+                    + ": выдача запрещена — неоплаченный штраф " + debt + " руб.", debt);
         }
         if (active.size() >= policy.getMaxActiveLoans()) {
             throw new LoanDeniedException(reader.getName() + ": на руках уже "

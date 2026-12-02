@@ -6,11 +6,19 @@ import library.loan.Library;
 import library.loan.ReaderCsvLoader;
 import library.recommend.SyntheticLoans;
 
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import javax.swing.plaf.basic.BasicButtonUI;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.io.IOException;
 import java.nio.file.Path;
 
@@ -65,10 +73,29 @@ public final class LibraryApp {
 
         JFrame frame = new JFrame("Библиотека и система рекомендаций");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.add(tabs);
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
+        topBar.add(createHowToButton(frame));
+        frame.add(topBar, BorderLayout.NORTH);
+        frame.add(tabs, BorderLayout.CENTER);
         frame.setSize(1050, 650);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+    }
+
+    /** Чёрная кнопка с жёлтым текстом; BasicButtonUI, чтобы цвета работали в любой теме системы. */
+    private static JButton createHowToButton(JFrame frame) {
+        Color yellow = new Color(0xFFE81F);
+        JButton button = new JButton("Как пользоваться");
+        button.setUI(new BasicButtonUI());
+        button.setBackground(Color.BLACK);
+        button.setForeground(yellow);
+        button.setFont(button.getFont().deriveFont(Font.BOLD));
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(yellow),
+                BorderFactory.createEmptyBorder(4, 14, 4, 14)));
+        button.addActionListener(e -> new HowToDialog(frame).setVisible(true));
+        return button;
     }
 
     private static Library load(Path booksFile, Path readersFile) throws IOException {

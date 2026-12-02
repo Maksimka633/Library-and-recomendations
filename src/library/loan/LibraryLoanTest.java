@@ -55,6 +55,7 @@ public class LibraryLoanTest {
         run("overdue: list of overdue loans", LibraryLoanTest::overdueList);
         run("overdue: reader with overdue book is blocked", LibraryLoanTest::overdueReaderBlocked);
         run("overdue: unpaid fine blocks, payment unblocks", LibraryLoanTest::unpaidFineBlocksPaymentUnblocks);
+        run("overdue: unpaid fine is a separate exception type", LibraryLoanTest::unpaidFineException);
         run("overdue: partial payment keeps reader blocked", LibraryLoanTest::partialPayment);
         run("overdue: payment larger than debt is rejected", LibraryLoanTest::overpaymentRejected);
         run("overdue: fines of several books are summed", LibraryLoanTest::finesAreSummed);
@@ -262,6 +263,22 @@ public class LibraryLoanTest {
         assertEquals(0L, library.payFine(1, 30, returnDay));
         library.issueBook(1, 2, returnDay);                       // после оплаты выдача разрешена
         assertEquals(30L, library.getPaid(1));
+    }
+
+    private static void unpaidFineException() {
+        Library library = sampleLibrary();
+        library.issueBook(1, 1, DAY_0);
+        LocalDate returnDay = DUE.plusDays(3);
+        library.returnBook(1, returnDay);
+        UnpaidFineException e = assertThrows(UnpaidFineException.class,
+                () -> library.issueBook(1, 2, returnDay));
+        assertEquals(30L, e.getDebt());
+
+        // Просроченная книга на руках — другая причина отказа, это не «неоплаченный штраф»
+        library.issueBook(2, 3, DAY_0);
+        LoanDeniedException other = assertThrows(LoanDeniedException.class,
+                () -> library.issueBook(2, 4, DUE.plusDays(1)));
+        assertTrue(!(other instanceof UnpaidFineException));
     }
 
     private static void partialPayment() {
