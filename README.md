@@ -65,7 +65,7 @@ java -cp out library.Main                # консольное меню
 ## Команда и роли
 
 | Роль | Модуль | Участник |
-|---|---|---|---|
+|---|---|---|
 | Разработчик каталога и поиска | `library.catalog`  |Maksimka633|
 | Разработчик выдач и штрафов | `library.loan`, `Loan`, `LoanStatus`  |1temka1|
 | Разработчик рекомендаций | `Recommender` |Maksimka633|
