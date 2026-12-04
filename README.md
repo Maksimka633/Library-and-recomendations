@@ -64,9 +64,9 @@ java -cp out library.Main                # консольное меню
 
 ## Команда и роли
 
-| Роль | Модуль | Тесты | Участник |
+| Роль | Модуль | Участник |
 |---|---|---|---|
-| Разработчик каталога и поиска | `library.catalog` | `BookCatalogTest` |Maksimka633|
-| Разработчик выдач и штрафов | `library.loan`, `Loan`, `LoanStatus` | `LibraryLoanTest` |1temka1|
-| Разработчик рекомендаций | `Recommender` | `RecommenderTest` |Maksimka633|
-| Аналитик и тестировщик | `HitRateEvaluator`, `SyntheticLoans`, данные | `RecommenderTest`, `run_tests` |xXHarlinXx|
+| Разработчик каталога и поиска | `library.catalog`  |Maksimka633|
+| Разработчик выдач и штрафов | `library.loan`, `Loan`, `LoanStatus`  |1temka1|
+| Разработчик рекомендаций | `Recommender` |Maksimka633|
+| Аналитик и тестировщик | `HitRateEvaluator`, `SyntheticLoans`, данные |xXHarlinXx|
